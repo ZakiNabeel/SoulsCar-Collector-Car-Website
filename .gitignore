@@ -43,3 +43,8 @@ dist-ssr
 
 # build artifacts
 tsconfig.tsbuildinfo
+
+# Test output
+/test-results/
+/playwright-report/
+/coverage/
