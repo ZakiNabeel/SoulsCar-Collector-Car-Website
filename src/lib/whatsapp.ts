@@ -7,7 +7,13 @@
 export function waMeLink(phone: string, text: string): string | undefined {
   const digits = phone.replace(/\D/g, "");
   if (!digits) return undefined;
-  const withCountryCode = digits.startsWith("0") ? "92" + digits.slice(1) : digits;
+  let withCountryCode = digits;
+  // "0092 3xx..." uses the international 00 prefix: drop it.
+  if (digits.startsWith("00")) withCountryCode = digits.slice(2);
+  // "03xx-xxxxxxx": local format, swap the leading 0 for 92.
+  else if (digits.startsWith("0")) withCountryCode = "92" + digits.slice(1);
+  // "3xx xxxxxxx": a Pakistani mobile typed without the leading 0.
+  else if (digits.length === 10 && digits.startsWith("3")) withCountryCode = "92" + digits;
   if (withCountryCode.length < 10) return undefined;
   return `https://wa.me/${withCountryCode}?text=${encodeURIComponent(text)}`;
 }

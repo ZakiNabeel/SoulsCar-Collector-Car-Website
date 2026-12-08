@@ -183,3 +183,18 @@ git commit -m "describe what changed"
 git push
 # Vercel redeploys automatically
 ```
+
+---
+
+## Testing
+
+| Command | What it runs |
+| --- | --- |
+| `npm test` | Vitest unit and component tests (price parsing, WhatsApp links, parts data, enquiry API, CarCard) |
+| `npm run test:e2e` | Playwright end-to-end and accessibility (axe) tests against a production build, on desktop and mobile viewports |
+| `npm run typecheck` | TypeScript, no emit |
+| `npm run lint` | ESLint |
+
+The first time you run the end-to-end tests, run `npx playwright install chromium`.
+
+GitHub Actions runs all of these on every pull request (`.github/workflows/ci.yml`).

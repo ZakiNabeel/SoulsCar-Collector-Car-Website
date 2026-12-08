@@ -173,7 +173,12 @@ export function TermsGate({ onAgree, onDecline }: TermsGateProps) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40 backdrop-blur-sm">
-      <div className="bg-background border border-border w-full max-w-lg relative max-h-[90dvh] flex flex-col">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="terms-gate-title"
+        className="bg-background border border-border w-full max-w-lg relative max-h-[90dvh] flex flex-col"
+      >
         <button
           onClick={onDecline}
           aria-label="Close"
@@ -184,7 +189,9 @@ export function TermsGate({ onAgree, onDecline }: TermsGateProps) {
 
         <div className="p-6 sm:p-8 pb-0">
           <div className="eyebrow mb-2">Before you continue</div>
-          <h2 className="font-serif text-2xl">Platform Terms &amp; Conditions</h2>
+          <h2 id="terms-gate-title" className="font-serif text-2xl">
+            Platform Terms &amp; Conditions
+          </h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Please read through to the end, then confirm to continue.
           </p>
@@ -193,6 +200,11 @@ export function TermsGate({ onAgree, onDecline }: TermsGateProps) {
         <div
           ref={scrollRef}
           onScroll={handleScroll}
+          // Focusable so keyboard users can scroll the terms with the arrow
+          // keys; otherwise they can never unlock the checkbox below.
+          tabIndex={0}
+          role="region"
+          aria-label="Terms text"
           className="mt-5 mx-6 sm:mx-8 border border-border overflow-y-auto flex-1 min-h-32 max-h-[45dvh] p-5 space-y-5 text-sm leading-relaxed text-foreground/90"
         >
           <p>{INTRO}</p>
