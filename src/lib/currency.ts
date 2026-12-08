@@ -54,10 +54,15 @@ export function parsePriceString(str: string): Price {
   if (!numMatch) return { amount: 0, currency: "PKR", label: s || undefined };
 
   let amount = parseFloat(numMatch[0].replace(/,/g, ""));
-  const lower = s.toLowerCase();
-  if (/\bcr(ore)?\b/.test(lower)) amount *= 10000000;
-  else if (/\bmillion\b/.test(lower)) amount *= 1000000;
-  else if (/\blac|lakh\b/.test(lower)) amount *= 100000;
+  // Read the unit from the text right after the number, so "9.5Lac" (no
+  // space) and plurals like "Lakhs" or "Crores" are recognised too.
+  const unit = s
+    .slice((numMatch.index ?? 0) + numMatch[0].length)
+    .trim()
+    .toLowerCase();
+  if (/^(cr|crore)s?\b/.test(unit)) amount *= 10000000;
+  else if (/^million(s)?\b/.test(unit)) amount *= 1000000;
+  else if (/^(lac|lakh)s?\b/.test(unit)) amount *= 100000;
 
   return { amount, currency: "PKR" };
 }
