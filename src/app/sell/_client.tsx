@@ -68,6 +68,8 @@ export function SellClient({ content = {} }: { content?: Record<string, string> 
   const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
   const [data, setData] = useState<FormData>(EMPTY);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // Bot trap: a field people never see. Anything typed in it marks a bot.
+  const trapRef = useRef<HTMLInputElement>(null);
   // Object URLs live outside render so previews aren't re-created every
   // render (which leaked memory and froze mobile Safari with many photos).
   const photosRef = useRef(photos);
@@ -126,6 +128,7 @@ export function SellClient({ content = {} }: { content?: Record<string, string> 
 
       const fd = new FormData();
       Object.entries(data).forEach(([k, v]) => fd.append(k, v));
+      fd.append("website", trapRef.current?.value ?? "");
       fitted.forEach((f) => fd.append("photos", f));
 
       const res = await fetch("/api/submit-listing", { method: "POST", body: fd });
@@ -137,6 +140,11 @@ export function SellClient({ content = {} }: { content?: Record<string, string> 
           return;
         }
         const body = await res.json().catch(() => null);
+        // Duplicate or too-many-today: the server's message tells the seller what to do.
+        if ((res.status === 409 || res.status === 429) && body?.error) {
+          setError(body.error);
+          return;
+        }
         throw new Error(body?.error || "server error");
       }
       setSubmitted(true);
@@ -190,6 +198,12 @@ export function SellClient({ content = {} }: { content?: Record<string, string> 
         </div>
       ) : (
         <form className="mt-12 space-y-6" onSubmit={submit}>
+          <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+            <label>
+              Website
+              <input ref={trapRef} type="text" name="website" tabIndex={-1} autoComplete="off" />
+            </label>
+          </div>
           {step === 0 && (
             <div className="grid sm:grid-cols-2 gap-6">
               <Field

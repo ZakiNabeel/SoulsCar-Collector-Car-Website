@@ -394,3 +394,9 @@ export async function getContent(): Promise<SiteContent> {
 
   return content;
 }
+
+// ─── Admin: photos in a listing's folder ─────────────────────────────────────
+// Used by the approval page to show a pending car's photos.
+export async function getFolderImages(folder: string): Promise<string[]> {
+  return folder.trim() ? getCloudinaryImages(cleanFolderName(folder)) : [];
+}

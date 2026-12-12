@@ -22,6 +22,7 @@ A curated online marketplace for rare, vintage and classic automobiles in Pakist
 - Multi-image gallery per car via Cloudinary folder upload
 - Suggested cars carousel on every detail page
 - "Sell a Car" multi-step submission form
+- Optional automatic listings: submissions wait in a Pending tab and go live from a password-protected `/admin` approval page ([setup](docs/auto-listings-setup.md))
 - Client-editable page text via a Google Sheets `Content` tab (no code changes needed)
 - Save listings to browser (localStorage)
 - Mobile responsive
